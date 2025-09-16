@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mybindle – Landing Page (HTML/CSS + GSAP)</title>
+  <meta name="description" content="Pixel-accurate implementation of the Mybindle landing page with responsive HTML/CSS and GSAP animations." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="/fonts/ITCAvantGardeStd-Demi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ITCAvantGardeStd-Book.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@100..900&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root{
+      --coral:#FF5A56;          /* hero & CTAs */
+      --page:#F5F7FB;           /* page bg */
+      --card:#FFFFFF;           /* cards */
+      --ink:#111318;            /* primary text */
+      --muted:#6B7280;          /* secondary text */
+      --accent:#2563EB;         /* small blue accents */
+      --radius-lg:24px;         /* big rounded */
+      --radius:16px;            /* card rounded */
+      --radius-sm:12px;         /* buttons/pills */
+      --shadow-1:0 8px 24px rgba(17,19,24,.08),0 2px 6px rgba(17,19,24,.04);
+      --maxw:1160px;
+        --coral:#ff5b52;
+  --ink:#111318;
+  --page:#ffffff;
+  --maxw:1120px;
+  --muted:#6b7280;           /* grey text */
+  --shadow-1:0 8px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      color:var(--ink);
+      background:var(--page);
+      line-height:1.6;
+    }
+    h1,h2,h3{font-family:Poppins,Inter,system-ui; letter-spacing:-.3px; color:var(--ink)}
+    h1{line-height:1.05}
+    a{text-decoration:none;color:inherit}
+    img{max-width:100%;display:block}
+    .container{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+    /* HEADER */
+    header{position:sticky;top:0;z-index:30;background:rgba(245,247,251,.85);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid rgba(17,19,24,.06)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+    .brand-mark{width:28px;height:28px;border-radius:8px;background:#111318;position:relative}
+    .brand-mark::after{content:"";position:absolute;inset:5px;border-radius:6px;background:#fff}
+
+/* ===== HERO exact like screenshot with overlap ===== */
+.hero {
+  background: var(--coral);
+  padding: 72px 0 160px;   /* neeche extra space tak phone visible ho */
+  color: #fff;
+  overflow: visible;       /* phone ko cut na kare */
+  position: relative;
+  z-index: 2;
+}
+
+.hero-wrap {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 6vw, 60px);
+  line-height: 1.05;
+  margin: 8px 0 14px;   /* gap reduced so paragraph hugs the heading */
+}
+.hero h1 span {
+  color: #ffffff;   /* default white */
+  font-style: Demi;
+}
+.hero .lead {
+  position: relative;      /* flow naturally under heading */
+  margin: 0 0 28px;        /* bottom spacing for button */
+  max-width: 520px;
+
+  color: #FFEDEA;
+
+  font-family: "ITC Avant Garde Gothic Std","URW Gothic","Century Gothic",
+               Poppins, Inter, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 36px;
+  letter-spacing: 0;
+}
+
+
+  /* pehle waali max-width: 52ch ko remove/override kar diya */
+
+
+/* Phone Overlap */
+.phone-wrap {
+  position: absolute;
+  bottom: -70px;
+  left: 75%;          /* phone ko center ke kareeb le aata hai */
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+
+.phone {
+  width: 430px;
+  max-width: 90%;
+  margin: 0 0 0 auto;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.25));
+}
+
+/* callout images (not styled pills) */
+.chip{ position:absolute; background:transparent; padding:0; border:none; box-shadow:none; display:block; }
+
+/* 🔥 Seamless Connections (top) – left of notch, slightly up */
+.chip.top{ width:260px; top:14%; left:-88px; }
+
+/* 🧭 Discover & Explore (bottom) – a little higher, smaller, more right */
+.chip.bottom{
+  width:210px;           /* a little small */
+  bottom:22%;            /* a little above */
+  right:-12px;           /* more on right */
+  left:auto;             /* ensure right wins */
+  transform:none;
+}
+
+.logo-wrap {
+  text-align: center;
+  margin-bottom: 20px;
+  position: absolute;
+top: 5%;
+  left: 50%; 
+}
+.logo-wrap img {
+  width: 200px;
+  height: auto;
+}
+
+
+/* ===== FEATURES section exact spacing/typography ===== */
+/* keep the button above everything in hero */
+.hero .cta-row { position: relative; z-index: 50; }
+
+/* lock the exact look, even for :visited state */
+.hero .btn.white,
+.hero .btn.white:link,
+.hero .btn.white:visited {
+  display: inline-block;
+  background: #ffffff !important;   /* white */
+  color: #ff5b52 !important;         /* coral text */
+  padding: 14px 40px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: none;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* hover (optional) */
+.hero .btn.white:hover {
+  background: #f7f7f7;
+  color: #ff3d35;
+}
+
+
+#features{ padding-top:64px; }
+.section-title{
+  font-family:Poppins,Inter,system-ui;
+  font-weight:800;
+  letter-spacing:-0.4px;
+  font-size:clamp(28px,3.8vw,44px);   /* big like screenshot */
+  text-align:center;
+  margin:0 0 8px;
+  color:var(--ink);
+}
+.section-sub{
+  color:var(--muted);
+  text-align:center;
+  margin:0 0 26px;
+  font-weight:600;
+}
+
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:22px;                      /* space between cards like shot */
+}
+
+.card.feature{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:var(--shadow-1);
+  padding:22px 20px;
+  text-align:center;
+  min-height:180px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+
+.card.feature h3{
+  margin:0 0 10px;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-0.2px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  color:var(--ink);
+}
+
+.card.feature p{
+  margin:0 auto;
+  color:var(--muted);
+  max-width:44ch;
+  line-height:1.55;
+}
+/* ---- layout ---- */
+.combo-section{
+  background:#fff;              /* light grey like screenshot */
+  padding:72px 0;
+}
+.combo-wrap{
+  display:grid;
+  grid-template-columns:1.05fr .95fr;/* image a little wider */
+  align-items:center;
+  gap:44px;
+}
+
+/* left image (single file) */
+.combo-media{ display:flex; justify-content:center; }
+.combo-img{
+  width:100%;
+  max-width:520px;                  /* similar scale as shot */
+  height:auto;
+  display:block;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.15)); /* subtle depth */
+}
+
+/* right content */
+.combo-copy{ max-width:560px; }
+.combo-title{
+  font-family:Poppins,system-ui,sans-serif;
+  font-weight:900;
+  letter-spacing:-.4px;
+  color:#12161f;
+  font-size:clamp(28px,4.6vw,48px);
+  line-height:1.15;
+  margin:0 0 10px;
+}
+.combo-sub{
+  color:#6b7280;
+  font-weight:500;
+  line-height:1.65;
+  margin:0 0 22px;
+}
+
+/* cards (exact rounded + soft shadow like screenshot) */
+.combo-cards{ display:flex; flex-direction:column; gap:14px; }
+.combo-card{
+  background:#fff;
+  border-radius:14px;
+  border:1px solid rgba(17,19,24,.06);
+  padding:16px 18px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.08);
+}
+.combo-card h3{
+  margin:0 0 6px;
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:-.2px;
+  color:#162238;
+  display:flex; align-items:center; gap:8px;
+}
+.combo-card p{
+  margin:0;
+  color:#434b55;
+  font-size:14px;
+  line-height:1.55;
+}
+
+/* responsive */
+@media (max-width: 980px){
+  .combo-wrap{ grid-template-columns:1fr; }
+  .combo-media{ order:1; }
+  .combo-copy{ order:2; margin:0 auto; text-align:left; }
+  .combo-img{ max-width:480px; margin:0 auto 8px; }
+}
+
+    /* INSTALL STEPS */
+  /* base (use your existing container) */
+.install-section{
+  background:#fff;                 /* very light grey like shot */
+  padding:72px 0 68px;
+}
+
+.inst-title{
+  font-family:Poppins, system-ui, sans-serif;
+  font-weight:900;
+  letter-spacing:-.4px;
+  text-align:center;
+  color:#111214;
+  font-size:clamp(28px,4.8vw,56px);
+  line-height:1.1;
+  margin:0 0 8px;
+}
+
+.inst-sub{
+  text-align:center;
+  color:#6b7280;                       /* muted grey */
+  font-weight:600;
+  margin:0 auto 28px;
+  max-width:780px;
+}
+
+/* 01 — 02 — 03 line */
+.steps-line{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  margin: 8px auto 26px;
+  max-width:860px;
+}
+.steps-line .step{
+  font-family:Poppins, system-ui, sans-serif;
+  font-weight:800;
+  font-size:28px;
+  letter-spacing:.6px;
+  color:#12161f;
+}
+.steps-line .step-1{ color:#ff5b52; }  /* coral for 01 like screenshot */
+.steps-line .divider{
+  flex:1 1 240px;                      /* long thin line */
+  height:1px;
+  background:#535454;
+  transform: translateY(-2px);
+}
+
+/* cards */
+.inst-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:24px;
+  margin-top:22px;
+}
+
+.inst-card{
+  background:#fff;
+  border-radius:16px;
+  border:1px solid rgba(17,19,24,.06);
+  padding:26px 24px;
+  text-align:center;
+  box-shadow: 0 12px 22px rgba(0,0,0,.10);  /* soft drop like shot */
+}
+.inst-card h3{
+  margin:0 0 8px;
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:-.2px;
+  color:#111c2b;
+}
+.inst-card p{
+  margin:0;
+  color:#444b55;
+  font-weight:600;
+}
+
+/* responsive */
+@media (max-width: 990px){
+  .steps-line{ gap:14px; }
+  .steps-line .divider{ flex-basis:140px; }
+}
+@media (max-width: 760px){
+  .inst-grid{ grid-template-columns:1fr; }
+  .steps-line{ max-width:none; padding:0 16px; }
+}
+
+
+.donate-cta {
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
+  background: #fff;
+}
+
+.donate-card {
+  background: #ff5b52;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;            /* phones border se bahar na jaayen */
+  width: 92%;
+  max-width: 1200px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+}
+
+/* background stripes */
+.donate-card::before {
+  content:"";
+  position:absolute; inset:0;
+  background: repeating-linear-gradient(
+    -12deg,
+    rgba(255,255,255,.1) 0 2px,
+    rgba(255,255,255,0) 2px 44px
+  );
+  opacity:.5;
+}
+
+.donate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 60px;
+  gap: 40px;
+}
+
+/* left copy */
+.donate-copy h2 {
+  font-family: Poppins, sans-serif;
+  font-weight: 900;
+  font-size: clamp(32px, 5vw, 52px);
+  color: #fff;
+  margin: 0 0 16px;
+  line-height: 1.1;
+}
+.donate-copy p {
+  color: rgba(255,255,255,.95);
+  font-weight: 500;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+.donate-btn {
+  background: #fff;
+  color: #ff5b52;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(0,0,0,.15);
+}
+
+/* phones */
+.donate-phones {
+  position: relative;
+  display: flex;
+  justify-content: center;   /* center phones together */
+  align-items: flex-end;
+  height: 400px;
+  gap: 30px;                 /* 🔥 gap between the two phones */
+}
+
+/* big phone */
+.phone-lg {
+  width: 300px;
+  z-index: 2;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.2));
+  transform: translateY(60px);
+}
+
+/* small phone */
+.phone-sm {
+  width: 230px;
+  z-index: 1;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.2));
+  transform: translateY(60px);
+  position: relative;        /* remove absolute so it sits side by side */
+}
+
+
+/* responsive */
+@media (max-width: 960px) {
+  .donate-grid { grid-template-columns: 1fr; text-align: center; }
+  .donate-phones {
+    justify-content: center;
+    height: auto;
+    margin-top: 20px;
+  }
+  .phone-lg { width: 260px; position: relative; }
+  .phone-sm { width: 200px; left: 50%; transform: translate(-60%, 20px); }
+}
+
+
+:root{
+  --panel:#f9fafb; --ink:#111214; --muted:#6b7280; --coral:#ff5b52;
+}
+
+.testimonials{ background:var(--panel); padding:72px 0 88px; }
+.testi-title{
+  text-align:center; font-family:Poppins,system-ui,sans-serif;
+  font-weight:900; letter-spacing:-.4px; color:var(--ink);
+  font-size:clamp(28px,4.6vw,44px); margin:0 0 28px;
+}
+
+.testi-wrap{ max-width:1040px; margin:0 auto; position:relative; }
+.testi-grid{
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;
+}
+
+/* cards */
+.testi-card{
+  background:#fff; border-radius:16px; border:1px solid rgba(17,19,24,.06);
+  box-shadow:0 10px 22px rgba(0,0,0,.08);
+  padding:18px; display:flex; flex-direction:column; min-height:210px; position:relative;
+}
+.stars{ color:#facc15; font-size:18px; margin-bottom:10px; letter-spacing:2px; }
+.testi-card p{ color:#2b2f36; line-height:1.55; font-size:15px; margin:0 0 14px; }
+.user{ display:flex; align-items:center; gap:10px; margin-top:auto; }
+.user img{ width:36px; height:36px; border-radius:50%; object-fit:cover; }
+.user strong{ display:block; font-size:14px; color:#121722; }
+.user span{ display:block; font-size:12px; color:#8b93a1; }
+
+/* last row fade */
+.faded{ opacity:.45; overflow:hidden; }
+.faded::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:58%;
+  background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 75%, #ffffff 100%);
+  pointer-events:none;
+}
+
+/* See More cell inside the grid */
+.see-more-wrap{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-top:160px;
+}
+
+.see-more-btn{
+  background:#ffffff84;
+  color:#ff5b52;
+  font-weight:600;
+  font-size:15px;
+  border:none;
+  padding:12px 36px;
+  border-radius:10px 10px 0 0;   /* top rounded corners */
+  cursor:pointer;
+  position:relative;
+  box-shadow:
+    0 -4px 12px rgb(255, 255, 255), /* top inner glow effect */
+    0 2px 4px rgba(0,0,0,.06);   /* subtle bottom shadow */
+  transition:all .3s ease;
+}
+
+.see-more-btn:hover{
+  background:#fefefe;
+  color:#ff3d35;
+}
+
+
+/* responsive */
+@media (max-width:900px){ .testi-grid{ grid-template-columns:1fr 1fr; } }
+@media (max-width:600px){ .testi-grid{ grid-template-columns:1fr; } }
+
+
+
+   :root{
+  --coral:#ff5b52;
+}
+
+.download-section {
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
+  background: #fff;;
+}
+
+.download-card {
+  background: var(--coral);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  width: 92%;
+  max-width: 1200px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+  padding: 60px;
+}
+
+.download-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+}
+
+/* Left text */
+.download-copy h2 {
+  font-family: Poppins, sans-serif;
+  font-weight: 900;
+  font-size: clamp(28px, 4.5vw, 44px);
+  color: #fff;
+  margin: 0 0 16px;
+  line-height: 1.2;
+}
+.download-copy p {
+  color: rgba(255,255,255,.95);
+  font-weight: 500;
+  line-height: 1.6;
+  margin: 0 0 24px;
+  font-size: 16px;
+}
+
+
+/* Store Badges */
+.store-badges{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.store-badges img{
+  height:52px;
+  width:auto;
+  display:block;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.18));
+  transition:transform .25s ease;
+}
+.store-badges img:hover{
+  transform:translateY(-3px);
+}
+
+.store-badges img:hover{
+  transform:translateY(-3px);
+}
+
+/* Phones */
+.download-phones {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 400px;
+}
+.phone-lg {
+  width: 300px;
+  z-index: 2;
+  align-self: flex-end;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.2));
+}
+.phone-sm {
+  width: 230px;
+  position: absolute;
+  bottom: 0;
+  left: -35px;
+  z-index: 1;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.2));
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .download-grid { grid-template-columns: 1fr; text-align: center; }
+  .download-phones {
+    justify-content: center;
+    height: auto;
+    margin-top: 20px;
+  }
+  .phone-lg { width: 260px; position: relative; }
+  .phone-sm { width: 200px; left: 50%; transform: translateX(-60%); }
+}
+
+
+    /* RESPONSIVE */
+    @media (max-width: 992px){
+      .hero-wrap{grid-template-columns:1fr}
+      .phone{margin:24px auto 0}
+      .features-grid{grid-template-columns:1fr 1fr}
+      .spark{grid-template-columns:1fr}
+      .promo-grid{grid-template-columns:1fr}
+      .testimonials{grid-template-columns:1fr 1fr}
+      .final-phones{justify-content:center}
+    }
+    @media (max-width: 640px){
+      .features-grid,.steps,.testimonials{grid-template-columns:1fr}
+      .chip{font-size:14px}
+      section{padding:56px 0}
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- HERO -->
+<section class="hero">
+  <div class="container hero-wrap">
+    <!-- Left Text Content -->
+   <div class="hero-copy">
+  <div class="logo-wrap">
+    <img src="images/Group 12.png" alt="Mybindle logo">
+  </div>
+      <h1>
+        <span>Stay Connected</span><br/>
+        <span>Stay Social</span><br/>
+        <span>Stay You!</span><br>
+      </h1>
+      <p class="lead">
+       A place where friendships grow, communities thrive, and moments turn into unforgettable experiences. Whether you're looking to reconnect with old friends, build new relationships, or share what matters most to you – MyBindle is your home on the internet.
+       
+      </p>
+     <div class="cta-row">
+  <a href="#features" class="btn white">Get Started</a>
+</div>
+
+    </div>
+
+    <!-- Right Phone Mockup -->
+    <div class="phone-wrap">
+      <img class="phone" src="images/Group 1.png" alt="Phone mockup">
+      
+      <!-- Floating callouts as images -->
+      <img src="images/card.png" alt="Seamless Connections" class="chip top">
+      <img src="images/card (1).png" alt="Discover & Explore" class="chip bottom">
+    </div>
+  </div>
+</section>
+
+
+  <!-- FEATURES GRID 6 -->
+  <section id="features">
+    <div class="container">
+      <h2 class="section-title">Features That Keep You Hooked!</h2>
+      <p class="section-sub">Meet, Chat, Share – Anytime, Anywhere!</p>
+      <div class="features-grid">
+        <article class="card feature"><h3>🔥 Seamless Connections</h3><p>Stay in touch with friends, family, and like‑minded people with just a tap.</p></article>
+        <article class="card feature"><h3>🧑‍💻 Share Your Story</h3><p>Upload photos, videos, and updates to let the world know what's happening.</p></article>
+        <article class="card feature"><h3>💬 Real‑Time Chat</h3><p>Instant conversations with smooth, lightning‑fast messaging.</p></article>
+        <article class="card feature"><h3>🔒 Privacy First</h3><p>Your data, your control. We prioritize your privacy with world‑class security.</p></article>
+        <article class="card feature"><h3>🧭 Discover & Explore</h3><p>Find trending content, join communities, and follow pages that match you.</p></article>
+        <article class="card feature"><h3>💼 Grow Your Business</h3><p>Market your brand, connect with customers, and build relationships.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="combo-section">
+  <div class="container combo-wrap">
+    <!-- LEFT: single composite image (circle + phones) -->
+    <div class="combo-media">
+      <img src="images/Group 3.png" alt="App preview" class="combo-img">
+    </div>
+
+    <!-- RIGHT: heading + sub + cards -->
+    <div class="combo-copy">
+      <h2 class="combo-title">Where Every Click<br> Sparks a Connection!</h2>
+      <p class="combo-sub">
+        A small act of kindness today can create a lifetime of impact for someone in need.
+        Give from the heart and change a life!
+      </p>
+
+      <div class="combo-cards">
+        <article class="combo-card">
+          <h3>🎥 Short Videos & Reels</h3>
+          <p>Share engaging, bite-sized content that keeps everyone entertained.</p>
+        </article>
+
+        <article class="combo-card">
+          <h3>🔔 Smart Notifications</h3>
+          <p>Stay updated on what matters without the noise.</p>
+        </article>
+
+        <article class="combo-card">
+          <h3>👥 Interest-Based Communities</h3>
+          <p>Join groups and discussions that match your passion.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- HOW TO INSTALL -->
+ <section class="install-section">
+  <div class="container">
+    <h2 class="inst-title">How to Install Our App</h2>
+    <p class="inst-sub">Getting started is quick and easy! Follow these simple steps to install and start using MyBindle today.</p>
+
+    <div class="steps-line">
+      <span class="step step-1">01</span>
+      <span class="divider"></span>
+      <span class="step">02</span>
+      <span class="divider"></span>
+      <span class="step">03</span>
+    </div>
+
+    <div class="inst-grid">
+      <article class="inst-card">
+        <h3>Download</h3>
+        <p>Open Play Store or App Store</p>
+      </article>
+
+      <article class="inst-card">
+        <h3>Install App</h3>
+        <p>The app will install automatically.</p>
+      </article>
+
+      <article class="inst-card">
+        <h3>Ready to Use</h3>
+        <p>Sign up or log in to start exploring!</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+  <!-- CORAL PROMO -->
+<section class="donate-cta">
+  <div class="donate-card">
+    <div class="container donate-grid">
+      <!-- LEFT: Copy -->
+      <div class="donate-copy">
+        <h2>Be the Reason<br>Someone Smiles Today!</h2>
+        <p>
+          Your generosity can change lives—every donation brings hope, support, and a brighter
+          future. Give today and make a difference!
+        </p>
+
+        <a href="#donate" class="donate-btn">Donate Now</a>
+      </div>
+
+      <!-- RIGHT: Phones (use your PNGs) -->
+      <div class="donate-phones">
+        <!-- small phone -->
+        <img src="images/iPhone 14 Pro.png" alt="Payments screen" class="phone phone-sm">
+        <!-- big phone -->
+        <img src="images/Body.png" alt="Thank you screen" class="phone phone-lg">
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <h2 class="testi-title">What Our Users Say</h2>
+
+    <div class="testi-wrap">
+      <div class="testi-grid">
+        <!-- 1–6: normal cards -->
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>This platform changed the way I stay in touch with my friends and family…</p>
+          <div class="user"><img src="images/Avatar.png"><div><strong>Emily R</strong><span>USA</span></div></div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>Finally, a social network that understands what I need. The privacy features…</p>
+          <div class="user"><img src="images/oliver-ragfelt-khV4fTy6-D8-unsplash 1.png"><div><strong>Amit K</strong><span>India</span></div></div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>I joined just to explore, but now I can’t imagine my day without it…</p>
+          <div class="user"><img src="images/u3.jpg"><div><strong>Sophie M</strong><span>UK</span></div></div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>Running my small business has never been easier! It helped me connect…</p>
+          <div class="user"><img src="images/Avatar (1).png"><div><strong>Javier L</strong><span>Spain</span></div></div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>The perfect blend of fun and functionality! Go live, discover content…</p>
+          <div class="user"><img src="images/Avatar (2).png"><div><strong>Lucas T</strong><span>Brazil</span></div></div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>I’ve tried many platforms, but this one truly stands out. The experience…</p>
+          <div class="user"><img src="images/Avatar (3).png"><div><strong>Nora S</strong><span>Canada</span></div></div>
+        </article>
+
+        <!-- row 3: left faded card -->
+        <article class="testi-card faded">
+          <div class="stars">★★★★★</div>
+          <p>This platform brings people closer in the best way possible…</p>
+          <div class="user"><img src="images/Avatar (4).png"><div><strong>Aria P</strong><span>USA</span></div></div>
+        </article>
+
+        <!-- 👇 See More cell BETWEEN the last two cards -->
+       <div class="see-more-wrap">
+  <button class="see-more-btn">See More</button>
+</div>
+
+
+        <!-- row 3: right faded card -->
+        <article class="testi-card faded">
+          <div class="stars">★★★★★</div>
+          <p>A social network that actually listens to its users! The design is sleek…</p>
+          <div class="user"><img src="images/u8.jpg"><div><strong>Omar H</strong><span>UAE</span></div></div>
+        </article>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+ <!-- DOWNLOAD SECTION -->
+<section class="download-section">
+  <div class="download-card">
+    <div class="download-grid">
+      
+      <!-- Left Copy -->
+      <div class="download-copy">
+        <h2>Join the Fun – Download MyBindle Now!</h2>
+        <p>
+          Your Social Network, Your Way<br>
+          Download MyBindle Now and Be a Part<br>
+          of a Community That’s Always Evolving!
+        </p>
+
+        <!-- Store Buttons -->
+        <div class="store-badges">
+          <a href="#">
+            <img src="images/App Store.png" alt="Download on App Store">
+          </a>
+          <a href="#">
+            <img src="images/Play Store.png" alt="Get it on Google Play">
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Phones -->
+      <div class="download-phones">
+        <img src="images/Stroke Body (1).png" alt="App Preview" class="phone-sm">
+        <img src="images/Stroke Body.png" alt="App Preview" class="phone-lg">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+  <script>
+    // GSAP Animations
+    window.addEventListener('DOMContentLoaded', () => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Hero stagger
+      const heroTl = gsap.timeline();
+      heroTl.from('.brand',{y:-12,opacity:0,duration:.4,ease:'power2.out'})
+            .from('.hero h1 span',{y:24,opacity:0,stagger:.08,duration:.55,ease:'power2.out'},'-=.05')
+            .from('.hero .lead',{y:16,opacity:0,duration:.45},'-=.2')
+            .from('.hero .btn',{y:12,opacity:0,duration:.4},'-=.2')
+            .from('.phone',{opacity:0,scale:.96,duration:.6,ease:'power2.out'},'-=.2')
+            .from('.chip',{y:10,opacity:0,stagger:.12,duration:.35},'-=.2');
+
+      // Features reveal
+      gsap.utils.toArray('.feature').forEach((el,i)=>{
+        gsap.from(el,{scrollTrigger:{trigger:el,start:'top 85%'}, y:22, opacity:0, duration:.45, delay:i*0.03});
+      });
+
+      // Sparks parallax
+      gsap.to('.phone-left',{y:40, scrollTrigger:{trigger:'.spark', start:'top 80%', scrub:1}});
+      gsap.to('.phone-right',{y:-30, scrollTrigger:{trigger:'.spark', start:'top 80%', scrub:1}});
+
+      // Steps, Testimonials
+      gsap.utils.toArray('.step').forEach((el)=>{
+        gsap.from(el,{scrollTrigger:{trigger:el,start:'top 85%'}, y:18, opacity:0, duration:.45});
+      });
+      gsap.utils.toArray('.testimonial').forEach((t,i)=>{
+        gsap.from(t,{scrollTrigger:{trigger:t,start:'top 85%'}, y:18, opacity:0, duration:.45, delay:i*0.02});
+      });
+
+      // Buttons micro-interactions
+      document.querySelectorAll('.btn').forEach(btn=>{
+        btn.addEventListener('mouseenter',()=>gsap.to(btn,{y:-2,duration:.15}));
+        btn.addEventListener('mouseleave',()=>gsap.to(btn,{y:0,duration:.15}));
+        btn.addEventListener('focus',()=>gsap.to(btn,{scale:1.02,duration:.15}));
+        btn.addEventListener('blur',()=>gsap.to(btn,{scale:1,duration:.15}));
+      });
+    });
+  </script>
+</body>
+</html>
